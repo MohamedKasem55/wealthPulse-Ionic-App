@@ -1,0 +1,32 @@
+.wp-tab-bar {
+  --background: var(--wp-tab-bar);
+  --border: 1px solid var(--wp-border-strong);
+  height: 64px;
+  padding-bottom: env(safe-area-inset-bottom, 8px);
+  transition: background 0.25s ease;
+  box-shadow: 0 -1px 0 var(--wp-border);
+
+  ion-tab-button {
+    --color: var(--wp-text-dim);
+    --color-selected: #6366f1;
+    --background: transparent;
+
+    ion-icon  { font-size: 22px; }
+    ion-label { font-size: 10px; font-weight: 600; letter-spacing: 0.3px; }
+  }
+
+  .center-tab {
+    --color: transparent;
+    --color-selected: transparent;
+
+    .center-btn {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      display: flex; align-items: center; justify-content: center;
+      margin-top: -20px;
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.45);
+
+      ion-icon { color: #fff !important; font-size: 24px; }
+    }
+  }
+}

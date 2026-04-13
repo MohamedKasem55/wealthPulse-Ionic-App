@@ -1,0 +1,145 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>
+      <span>Markets</span>
+      <span class="live-badge">● LIVE</span>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-note class="update-time">{{lastUpdated | date:'HH:mm:ss'}}</ion-note>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="markets-content">
+
+  <div *ngIf="isLoading" class="loading-state">
+    <ng-lottie [options]="lottieLoading" width="160px" height="160px"></ng-lottie>
+    <p class="loading-text">Loading live data...</p>
+  </div>
+
+  <div *ngIf="!isLoading">
+
+    <!-- Market Indices Ticker -->
+    <div class="ticker-wrapper">
+      <div class="ticker-track">
+        <div *ngFor="let idx of marketIndices" class="ticker-item">
+          <span class="ticker-symbol">{{idx.symbol}}</span>
+          <span class="ticker-val">{{idx.value >= 1000 ? (idx.value | number:'1.0-0') : idx.value.toFixed(2)}}</span>
+          <span class="ticker-chg" [class.pos]="idx.change >= 0" [class.neg]="idx.change < 0">
+            {{idx.change >= 0 ? '▲' : '▼'}} {{idx.changePercent.toFixed(2)}}%
+          </span>
+        </div>
+        <!-- Repeat for infinite feel -->
+        <div *ngFor="let idx of marketIndices" class="ticker-item">
+          <span class="ticker-symbol">{{idx.symbol}}</span>
+          <span class="ticker-val">{{idx.value >= 1000 ? (idx.value | number:'1.0-0') : idx.value.toFixed(2)}}</span>
+          <span class="ticker-chg" [class.pos]="idx.change >= 0" [class.neg]="idx.change < 0">
+            {{idx.change >= 0 ? '▲' : '▼'}} {{idx.changePercent.toFixed(2)}}%
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-wrapper">
+      <ion-searchbar
+        (ionInput)="onSearch($event)"
+        placeholder="Search stocks, crypto..."
+        class="market-search"
+        [debounce]="300">
+      </ion-searchbar>
+    </div>
+
+    <!-- Category Filter -->
+    <div class="cat-filters">
+      <button *ngFor="let cat of categories" class="cat-chip" [class.active]="selectedCategory === cat" (click)="setCategory(cat)">
+        {{cat | titlecase}}
+      </button>
+    </div>
+
+    <!-- Sort Headers -->
+    <div class="sort-headers">
+      <span class="sh-name">Asset</span>
+      <span class="sh-btn" (click)="toggleSort('price')">
+        Price {{sortField === 'price' ? (sortAsc ? '↑' : '↓') : ''}}
+      </span>
+      <span class="sh-btn" (click)="toggleSort('changePercent')">
+        Chg% {{sortField === 'changePercent' ? (sortAsc ? '↑' : '↓') : ''}}
+      </span>
+      <span class="sh-btn" (click)="toggleSort('marketCap')">
+        MCap {{sortField === 'marketCap' ? (sortAsc ? '↑' : '↓') : ''}}
+      </span>
+    </div>
+
+    <!-- Asset Table -->
+    <div class="market-table">
+      <div *ngFor="let asset of filteredAssets; let i = index" class="market-row" [class.even]="i % 2 === 0">
+        <div class="row-left">
+          <span class="row-rank">#{{i + 1}}</span>
+          <div class="row-badge" [style.background]="asset.color + '22'">
+            <span [style.color]="asset.color" class="badge-sym">{{asset.symbol.slice(0,3)}}</span>
+          </div>
+          <div class="row-names">
+            <span class="row-symbol">{{asset.symbol}}</span>
+            <span class="row-name">{{asset.name}}</span>
+          </div>
+        </div>
+        <div class="row-data">
+          <div class="row-price">
+            <span class="price-val">{{formatPrice(asset)}}</span>
+          </div>
+          <div class="row-change" [class.pos]="asset.changePercent >= 0" [class.neg]="asset.changePercent < 0">
+            {{asset.changePercent >= 0 ? '+' : ''}}{{asset.changePercent.toFixed(2)}}%
+          </div>
+          <div class="row-mcap">{{formatMarketCap(asset.marketCap || 0)}}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Volume Leaders -->
+    <div class="news-section">
+      <h3 class="section-title">Volume Leaders</h3>
+      <div class="vol-list">
+        <div *ngFor="let asset of filteredAssets | slice:0:5; let i = index" class="vol-item">
+          <div class="vol-rank">{{i + 1}}</div>
+          <div class="vol-badge" [style.background]="asset.color + '22'">
+            <span [style.color]="asset.color" style="font-size: 10px; font-weight: 800">{{asset.symbol.slice(0,2)}}</span>
+          </div>
+          <span class="vol-symbol">{{asset.symbol}}</span>
+          <div class="vol-bar-wrapper">
+            <div class="vol-bar">
+              <div class="vol-fill" [style.width]="(asset.volume! / 120000000 * 100) + '%'" [style.background]="asset.color"></div>
+            </div>
+          </div>
+          <span class="vol-val">{{formatVolume(asset.volume || 0)}}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- News -->
+    <div class="news-section">
+      <h3 class="section-title">Market News</h3>
+      <div class="news-list">
+        <div *ngFor="let item of news" class="news-card">
+          <div class="news-sentiment" [style.background]="sentimentColor(item.sentiment) + '22'">
+            <ion-icon [name]="sentimentIcon(item.sentiment)" [style.color]="sentimentColor(item.sentiment)"></ion-icon>
+          </div>
+          <div class="news-body">
+            <p class="news-title">{{item.title}}</p>
+            <div class="news-meta">
+              <span class="news-source">{{item.source}}</span>
+              <span class="news-dot">·</span>
+              <span class="news-time">{{item.time}}</span>
+              <div class="news-symbols">
+                <span *ngFor="let sym of item.relatedSymbols.slice(0,2)" class="news-sym">{{sym}}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-spacer"></div>
+  </div>
+
+</ion-content>

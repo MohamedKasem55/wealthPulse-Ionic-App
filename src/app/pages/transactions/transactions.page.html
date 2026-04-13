@@ -1,0 +1,153 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Transactions</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="tx-content">
+
+  <div *ngIf="isLoading" class="loading-state">
+    <ng-lottie [options]="lottieSuccess" width="120px" height="120px"></ng-lottie>
+    <p class="loading-text">Loading transactions...</p>
+  </div>
+
+  <div *ngIf="!isLoading">
+
+    <!-- Summary Cards -->
+    <div class="summary-scroll">
+      <div class="summary-card" style="border-color: #3b82f644">
+        <ion-icon name="add-circle" style="color: #3b82f6"></ion-icon>
+        <p class="s-label">Deposited</p>
+        <p class="s-value" style="color: #3b82f6">{{formatCurrency(totalDeposited)}}</p>
+      </div>
+      <div class="summary-card" style="border-color: #6366f144">
+        <ion-icon name="trending-up" style="color: #6366f1"></ion-icon>
+        <p class="s-label">Invested</p>
+        <p class="s-value" style="color: #6366f1">{{formatCurrency(totalInvested)}}</p>
+      </div>
+      <div class="summary-card" style="border-color: #f59e0b44">
+        <ion-icon name="gift" style="color: #f59e0b"></ion-icon>
+        <p class="s-label">Dividends</p>
+        <p class="s-value" style="color: #f59e0b">{{formatCurrency(totalDividends)}}</p>
+      </div>
+      <div class="summary-card" style="border-color: #ef444444">
+        <ion-icon name="remove-circle" style="color: #ef4444"></ion-icon>
+        <p class="s-label">Withdrawn</p>
+        <p class="s-value" style="color: #ef4444">{{formatCurrency(totalWithdrawn)}}</p>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-wrapper">
+      <ion-searchbar
+        (ionInput)="onSearch($event)"
+        placeholder="Search transactions..."
+        class="tx-search"
+        [debounce]="300">
+      </ion-searchbar>
+    </div>
+
+    <!-- Filter Chips -->
+    <div class="filter-scroll">
+      <button
+        *ngFor="let f of filters"
+        class="filter-chip"
+        [class.active]="selectedFilter === f"
+        (click)="setFilter(f)">
+        {{f | titlecase}}
+      </button>
+    </div>
+
+    <!-- Transaction List -->
+    <div class="tx-count">
+      <p class="count-text">{{filteredTransactions.length}} transactions</p>
+    </div>
+
+    <div *ngIf="filteredTransactions.length === 0" class="empty-state">
+      <ng-lottie [options]="lottieEmpty" width="160px" height="160px"></ng-lottie>
+      <p class="empty-text">No transactions found</p>
+    </div>
+
+    <div *ngFor="let group of groupedTransactions" class="tx-group">
+      <p class="group-date">{{group.date}}</p>
+
+      <div class="tx-list">
+        <div *ngFor="let tx of group.items" class="tx-item" (click)="openDetail(tx)">
+          <div class="tx-icon-wrapper" [style.background]="txColor(tx.type) + '22'">
+            <ion-icon [name]="txIcon(tx.type)" [style.color]="txColor(tx.type)" class="tx-icon"></ion-icon>
+          </div>
+
+          <div class="tx-info">
+            <div class="tx-top">
+              <span class="tx-desc">{{tx.description}}</span>
+              <span class="tx-amount" [class.income]="txAmountColor(tx.type)" [class.expense]="!txAmountColor(tx.type)">
+                {{txSign(tx.type)}}{{formatCurrency(tx.amount)}}
+              </span>
+            </div>
+            <div class="tx-bottom">
+              <span class="tx-category">{{tx.category}}</span>
+              <span *ngIf="tx.assetSymbol" class="tx-asset">· {{tx.assetSymbol}}</span>
+              <span *ngIf="tx.quantity" class="tx-qty">· {{tx.quantity}} units &#64; {{formatCurrency(tx.price || 0)}}</span>
+              <span class="tx-status" [style.color]="statusColor(tx.status)">· {{tx.status}}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-spacer"></div>
+  </div>
+
+  <!-- Transaction Detail Modal -->
+  <div class="detail-overlay" *ngIf="showTxDetail" (click)="closeDetail()">
+    <div class="detail-sheet" (click)="$event.stopPropagation()" *ngIf="selectedTx">
+      <div class="sheet-handle"></div>
+
+      <div class="tx-detail-header">
+        <div class="tx-detail-icon" [style.background]="txColor(selectedTx.type) + '22'">
+          <ion-icon [name]="txIcon(selectedTx.type)" [style.color]="txColor(selectedTx.type)" style="font-size: 28px"></ion-icon>
+        </div>
+        <h3 class="tx-detail-type">{{selectedTx.type | titlecase}}</h3>
+        <p class="tx-detail-date">{{selectedTx.date | date:'MMMM d, yyyy · h:mm a'}}</p>
+      </div>
+
+      <div class="tx-detail-amount" [class.income]="txAmountColor(selectedTx.type)" [class.expense]="!txAmountColor(selectedTx.type)">
+        {{txSign(selectedTx.type)}}{{formatCurrency(selectedTx.amount)}}
+      </div>
+
+      <div class="tx-detail-rows">
+        <div class="tx-row">
+          <span class="row-label">Status</span>
+          <span class="row-value" [style.color]="statusColor(selectedTx.status)">{{selectedTx.status | titlecase}}</span>
+        </div>
+        <div class="tx-row">
+          <span class="row-label">Category</span>
+          <span class="row-value">{{selectedTx.category}}</span>
+        </div>
+        <div class="tx-row" *ngIf="selectedTx.assetSymbol">
+          <span class="row-label">Asset</span>
+          <span class="row-value">{{selectedTx.assetName}} ({{selectedTx.assetSymbol}})</span>
+        </div>
+        <div class="tx-row" *ngIf="selectedTx.quantity">
+          <span class="row-label">Quantity</span>
+          <span class="row-value">{{selectedTx.quantity}}</span>
+        </div>
+        <div class="tx-row" *ngIf="selectedTx.price">
+          <span class="row-label">Price per unit</span>
+          <span class="row-value">{{formatCurrency(selectedTx.price)}}</span>
+        </div>
+        <div class="tx-row">
+          <span class="row-label">Description</span>
+          <span class="row-value">{{selectedTx.description}}</span>
+        </div>
+        <div class="tx-row">
+          <span class="row-label">Transaction ID</span>
+          <span class="row-value mono">#WP-{{selectedTx.id.padStart(8, '0')}}</span>
+        </div>
+      </div>
+
+      <button class="close-detail-btn" (click)="closeDetail()">Close</button>
+    </div>
+  </div>
+
+</ion-content>

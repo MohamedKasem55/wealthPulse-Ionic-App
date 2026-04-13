@@ -1,0 +1,45 @@
+@import "@ionic/angular/css/core.css";
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+* { box-sizing: border-box; }
+
+body {
+  background: var(--wp-bg) !important;
+  color: var(--wp-text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+ion-content  { --background: var(--wp-bg); }
+ion-app      { background: var(--wp-bg); }
+ion-header   { --background: var(--wp-toolbar); }
+ion-toolbar  { --background: var(--wp-toolbar); --border-color: var(--wp-border); }
+ion-list     { background: transparent !important; --background: transparent !important; }
+ion-item     { --background: transparent; --background-activated: var(--wp-skeleton); }
+
+::-webkit-scrollbar { width: 0; height: 0; }
+
+ion-action-sheet {
+  --background: var(--wp-card);
+  --button-color: var(--wp-text-body);
+}
+
+ion-searchbar {
+  --background: var(--wp-input-bg);
+  --color: var(--wp-text-primary);
+  --placeholder-color: var(--wp-text-dim);
+  --icon-color: var(--wp-text-dim);
+  --border-radius: 14px;
+  --box-shadow: none;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in-up { animation: fadeInUp 0.4s ease forwards; }

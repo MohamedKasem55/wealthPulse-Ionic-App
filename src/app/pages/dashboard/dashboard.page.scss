@@ -1,0 +1,152 @@
+:host { --ion-background-color: var(--wp-bg); }
+
+ion-toolbar {
+  --background: var(--wp-toolbar);
+  --border-color: transparent;
+  padding: 8px 4px;
+}
+
+.header-title {
+  font-size: 20px;
+  font-weight: 700;
+  .logo-text  { color: var(--wp-text-primary); }
+  .logo-accent { color: #6366f1; }
+}
+
+.user-avatar {
+  width: 36px; height: 36px; margin-right: 8px;
+  .avatar-initials {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 13px; font-weight: 700;
+  }
+}
+
+.theme-toggle-btn {
+  --color: var(--wp-text-muted);
+  ion-icon { font-size: 20px; }
+}
+
+.alert-btn {
+  position: relative;
+  .alert-badge { position: absolute; top: 4px; right: 4px; font-size: 9px; min-width: 16px; height: 16px; border-radius: 8px; }
+}
+
+.dashboard-content { --background: var(--wp-bg); }
+
+.loading-overlay {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; height: 80vh;
+  .loading-text { color: var(--wp-text-dim); font-size: 14px; margin-top: -16px; }
+}
+
+/* Hero Card */
+.hero-card {
+  background: var(--wp-hero-grad);
+  margin: 12px 16px; border-radius: 24px; padding: 24px 20px 16px;
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  box-shadow: 0 8px 32px rgba(99, 102, 241, 0.12);
+  transition: background 0.25s ease;
+}
+
+.hero-header { display: flex; align-items: flex-start; justify-content: space-between; }
+.hero-label  { color: var(--wp-text-muted); font-size: 13px; margin: 0 0 4px; letter-spacing: 0.5px; }
+.hero-value  { color: var(--wp-text-primary); font-size: 34px; font-weight: 800; margin: 0; letter-spacing: -1px; }
+.hero-lottie { margin-top: -8px; margin-right: -8px; }
+.hero-changes { margin-top: 12px; }
+
+.change-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+  border-radius: 20px; font-size: 13px; font-weight: 600;
+  &.positive { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+  &.negative { background: rgba(239, 68, 68, 0.15);  color: #ef4444; }
+  ion-icon { font-size: 16px; }
+}
+
+.chart-wrapper { margin-top: 16px; }
+
+.time-ranges { display: flex; gap: 4px; margin-bottom: 8px; }
+
+.range-btn {
+  flex: 1; padding: 4px 0; border-radius: 8px; border: none;
+  background: transparent; color: var(--wp-text-dim);
+  font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  &.active { background: rgba(99, 102, 241, 0.2); color: #6366f1; }
+}
+
+.mini-chart { width: 100%; height: 120px; border-radius: 8px; }
+
+/* Stats Row */
+.stats-row { display: flex; gap: 10px; padding: 0 16px; margin-top: 16px; }
+
+.stat-card {
+  flex: 1; background: var(--wp-card); border-radius: 16px;
+  padding: 12px 8px; text-align: center; border: 1px solid var(--wp-border);
+  transition: background 0.25s ease;
+}
+
+.stat-icon {
+  font-size: 20px; margin-bottom: 4px;
+  &.invest { color: #6366f1; } &.gain { color: #10b981; }
+  &.loss   { color: #ef4444; } &.cash { color: #f59e0b; }
+  &.return { color: #8b5cf6; }
+}
+
+.stat-label { color: var(--wp-text-dim); font-size: 10px; margin: 0; text-transform: uppercase; letter-spacing: 0.5px; }
+.stat-value { color: var(--wp-text-primary); font-size: 13px; font-weight: 700; margin: 2px 0 0; &.positive { color: #10b981; } &.negative { color: #ef4444; } }
+
+/* Section */
+.section { margin: 20px 16px 0; }
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.section-title  { color: var(--wp-text-primary); font-size: 18px; font-weight: 700; margin: 0; }
+
+/* Alerts */
+.alerts-list { display: flex; flex-direction: column; gap: 8px; }
+
+.alert-item {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--wp-card); border-radius: 12px; padding: 10px 12px;
+  border-left: 3px solid transparent;
+  &.alert-high   { border-left-color: #ef4444; }
+  &.alert-medium { border-left-color: #f59e0b; }
+  &.alert-low    { border-left-color: #6b7280; }
+}
+
+.alert-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; &.dot-high { background: #ef4444; } &.dot-medium { background: #f59e0b; } &.dot-low { background: #6b7280; } }
+.alert-content { flex: 1; }
+.alert-message { color: var(--wp-text-body); font-size: 13px; margin: 0; }
+.alert-time    { color: var(--wp-text-dim); font-size: 11px; margin: 2px 0 0; }
+
+/* Indices */
+.indices-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; &::-webkit-scrollbar { display: none; } }
+
+.index-card { min-width: 100px; background: var(--wp-card); border-radius: 14px; padding: 12px; border: 1px solid var(--wp-border); flex-shrink: 0; }
+.index-symbol { color: var(--wp-text-dim); font-size: 10px; margin: 0; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+.index-value  { color: var(--wp-text-primary); font-size: 14px; font-weight: 700; margin: 4px 0 2px; }
+.index-change { font-size: 12px; font-weight: 600; margin: 0; &.positive { color: #10b981; } &.negative { color: #ef4444; } }
+
+/* Holdings */
+.holdings-list { background: transparent; border-radius: 16px; overflow: hidden; }
+
+.holding-item {
+  --background: var(--wp-card); --border-radius: 12px;
+  --padding-start: 12px; --inner-padding-end: 12px;
+  margin-bottom: 8px; border-radius: 12px;
+}
+
+.asset-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-right: 4px; }
+.asset-symbol-icon { font-size: 12px; font-weight: 800; letter-spacing: -0.5px; }
+.asset-name  { color: var(--wp-text-primary) !important; font-size: 14px !important; font-weight: 600 !important; }
+.asset-meta  { color: var(--wp-text-dim) !important; font-size: 12px !important; }
+.asset-right { text-align: right; }
+.asset-value { color: var(--wp-text-primary); font-size: 14px; font-weight: 700; margin: 0; }
+.asset-change { font-size: 12px; font-weight: 600; margin: 2px 0 0; &.positive { color: #10b981; } &.negative { color: #ef4444; } }
+
+/* Actions */
+.actions-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.action-btn { display: flex; flex-direction: column; align-items: center; gap: 8px; background: transparent; border: none; cursor: pointer; span { color: var(--wp-text-muted); font-size: 12px; font-weight: 500; } }
+.action-icon { width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; ion-icon { font-size: 22px; } }
+
+.bottom-spacer { height: 100px; }
+.positive { color: #10b981 !important; }
+.negative { color: #ef4444 !important; }

@@ -1,0 +1,186 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title class="header-title">
+      <span class="logo-text">Wealth<span class="logo-accent">Pulse</span></span>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="toggleTheme()" class="theme-toggle-btn" [title]="isDark ? 'Switch to light' : 'Switch to dark'">
+        <ion-icon [name]="isDark ? 'sunny-outline' : 'moon-outline'"></ion-icon>
+      </ion-button>
+      <ion-button (click)="dismissAlert('dummy')" class="alert-btn">
+        <ion-icon name="notifications-outline"></ion-icon>
+        <ion-badge *ngIf="alerts.length > 0" color="danger" class="alert-badge">{{alerts.length}}</ion-badge>
+      </ion-button>
+      <ion-avatar class="user-avatar">
+        <div class="avatar-initials">JD</div>
+      </ion-avatar>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="dashboard-content">
+
+  <!-- Loading Lottie -->
+  <div *ngIf="isLoading" class="loading-overlay">
+    <ng-lottie [options]="lottieLoading" width="180px" height="180px"></ng-lottie>
+    <p class="loading-text">Syncing your portfolio...</p>
+  </div>
+
+  <div *ngIf="!isLoading">
+
+    <!-- Portfolio Hero Card -->
+    <div class="hero-card">
+      <div class="hero-header">
+        <div>
+          <p class="hero-label">Total Portfolio Value</p>
+          <h1 class="hero-value" *ngIf="summary">{{formatCurrency(summary.totalValue + summary.cashBalance)}}</h1>
+        </div>
+        <ng-lottie [options]="lottieChart" width="80px" height="80px" class="hero-lottie"></ng-lottie>
+      </div>
+
+      <div class="hero-changes" *ngIf="summary">
+        <div class="change-chip" [class.positive]="summary.dayChange >= 0" [class.negative]="summary.dayChange < 0">
+          <ion-icon [name]="summary.dayChange >= 0 ? 'trending-up' : 'trending-down'"></ion-icon>
+          <span>{{formatCurrency(summary.dayChange)}} ({{summary.dayChangePercent.toFixed(2)}}%) today</span>
+        </div>
+      </div>
+
+      <!-- Mini Chart Canvas -->
+      <div class="chart-wrapper">
+        <div class="time-ranges">
+          <button
+            *ngFor="let range of timeRanges"
+            class="range-btn"
+            [class.active]="selectedTimeRange === range"
+            (click)="selectTimeRange(range)">
+            {{range}}
+          </button>
+        </div>
+        <canvas #miniChart width="320" height="120" class="mini-chart"></canvas>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row" *ngIf="summary">
+      <div class="stat-card">
+        <ion-icon name="wallet-outline" class="stat-icon invest"></ion-icon>
+        <p class="stat-label">Invested</p>
+        <p class="stat-value">{{formatCompact(summary.totalInvested)}}</p>
+      </div>
+      <div class="stat-card">
+        <ion-icon name="trending-up-outline" class="stat-icon gain" [class.loss]="summary.totalGain < 0"></ion-icon>
+        <p class="stat-label">Total Gain</p>
+        <p class="stat-value" [class.positive]="summary.totalGain >= 0" [class.negative]="summary.totalGain < 0">
+          {{formatCompact(summary.totalGain)}}
+        </p>
+      </div>
+      <div class="stat-card">
+        <ion-icon name="cash-outline" class="stat-icon cash"></ion-icon>
+        <p class="stat-label">Cash</p>
+        <p class="stat-value">{{formatCompact(summary.cashBalance)}}</p>
+      </div>
+      <div class="stat-card">
+        <ion-icon name="stats-chart-outline" class="stat-icon return"></ion-icon>
+        <p class="stat-label">Return</p>
+        <p class="stat-value" [class.positive]="summary.totalGainPercent >= 0" [class.negative]="summary.totalGainPercent < 0">
+          {{summary.totalGainPercent.toFixed(1)}}%
+        </p>
+      </div>
+    </div>
+
+    <!-- Alerts Section -->
+    <div class="section" *ngIf="alerts.length > 0">
+      <div class="section-header">
+        <h2 class="section-title">Alerts</h2>
+        <ion-button fill="clear" size="small" color="medium">Clear all</ion-button>
+      </div>
+      <div class="alerts-list">
+        <div *ngFor="let alert of alerts" class="alert-item" [class]="'alert-' + alert.severity">
+          <div class="alert-dot" [class]="'dot-' + alert.severity"></div>
+          <div class="alert-content">
+            <p class="alert-message">{{alert.message}}</p>
+            <p class="alert-time">{{alert.time}}</p>
+          </div>
+          <ion-button fill="clear" size="small" (click)="dismissAlert(alert.id)">
+            <ion-icon name="close-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Market Indices -->
+    <div class="section">
+      <div class="section-header">
+        <h2 class="section-title">Markets</h2>
+        <ion-button fill="clear" size="small" color="primary" routerLink="/tabs/markets">See all</ion-button>
+      </div>
+      <div class="indices-scroll">
+        <div *ngFor="let idx of marketIndices" class="index-card">
+          <p class="index-symbol">{{idx.symbol}}</p>
+          <p class="index-value">{{idx.value >= 1000 ? (idx.value | number:'1.0-0') : idx.value.toFixed(2)}}</p>
+          <p class="index-change" [class.positive]="idx.change >= 0" [class.negative]="idx.change < 0">
+            {{idx.change >= 0 ? '+' : ''}}{{idx.changePercent.toFixed(2)}}%
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Holdings -->
+    <div class="section">
+      <div class="section-header">
+        <h2 class="section-title">Top Holdings</h2>
+        <ion-button fill="clear" size="small" color="primary" routerLink="/tabs/portfolio">See all</ion-button>
+      </div>
+      <ion-list class="holdings-list">
+        <ion-item *ngFor="let asset of topAssets" class="holding-item" lines="none" detail="false" routerLink="/tabs/portfolio">
+          <div class="asset-icon" [style.background]="asset.color + '22'" slot="start">
+            <span class="asset-symbol-icon" [style.color]="asset.color">{{asset.symbol.slice(0,2)}}</span>
+          </div>
+          <ion-label>
+            <h3 class="asset-name">{{asset.name}}</h3>
+            <p class="asset-meta">{{asset.quantity}} shares · Avg {{formatCurrency(asset.avgBuyPrice)}}</p>
+          </ion-label>
+          <div class="asset-right" slot="end">
+            <p class="asset-value">{{formatCurrency(asset.price * asset.quantity)}}</p>
+            <p class="asset-change" [class.positive]="asset.changePercent >= 0" [class.negative]="asset.changePercent < 0">
+              {{asset.changePercent >= 0 ? '+' : ''}}{{asset.changePercent.toFixed(2)}}%
+            </p>
+          </div>
+        </ion-item>
+      </ion-list>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="section">
+      <h2 class="section-title">Quick Actions</h2>
+      <div class="actions-grid">
+        <button class="action-btn" routerLink="/tabs/portfolio">
+          <div class="action-icon" style="background: #6366f122">
+            <ion-icon name="trending-up" style="color: #6366f1"></ion-icon>
+          </div>
+          <span>Buy</span>
+        </button>
+        <button class="action-btn" routerLink="/tabs/portfolio">
+          <div class="action-icon" style="background: #10b98122">
+            <ion-icon name="trending-down" style="color: #10b981"></ion-icon>
+          </div>
+          <span>Sell</span>
+        </button>
+        <button class="action-btn" routerLink="/tabs/transactions">
+          <div class="action-icon" style="background: #f59e0b22">
+            <ion-icon name="arrow-down" style="color: #f59e0b"></ion-icon>
+          </div>
+          <span>Deposit</span>
+        </button>
+        <button class="action-btn" routerLink="/tabs/analytics">
+          <div class="action-icon" style="background: #ef444422">
+            <ion-icon name="stats-chart" style="color: #ef4444"></ion-icon>
+          </div>
+          <span>Analyze</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="bottom-spacer"></div>
+  </div>
+</ion-content>

@@ -1,0 +1,77 @@
+:host { --ion-background-color: var(--wp-bg); }
+
+ion-toolbar {
+  --background: var(--wp-toolbar); --border-color: transparent;
+  ion-title { color: var(--wp-text-primary); font-weight: 700; display: flex; align-items: center; gap: 8px; }
+}
+
+.live-badge { color: #ef4444; font-size: 11px; font-weight: 700; animation: pulse 1.5s ease-in-out infinite; vertical-align: middle; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+.update-time { color: var(--wp-text-dim); font-size: 11px; font-family: monospace; margin-right: 8px; }
+
+.markets-content { --background: var(--wp-bg); }
+
+.loading-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 70vh; .loading-text { color: var(--wp-text-dim); font-size: 14px; margin-top: -16px; } }
+
+/* Ticker */
+.ticker-wrapper { background: var(--wp-card); padding: 10px 0; overflow: hidden; border-bottom: 1px solid var(--wp-border); }
+.ticker-track   { display: flex; animation: ticker 30s linear infinite; width: max-content; }
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-item    { display: flex; align-items: center; gap: 6px; padding: 0 20px; border-right: 1px solid var(--wp-border); white-space: nowrap; }
+.ticker-symbol  { color: var(--wp-text-muted); font-size: 12px; font-weight: 600; }
+.ticker-val     { color: var(--wp-text-primary); font-size: 12px; font-weight: 700; }
+.ticker-chg     { font-size: 11px; font-weight: 600; &.pos { color: #10b981; } &.neg { color: #ef4444; } }
+
+.search-wrapper { padding: 12px 12px 0; }
+
+.cat-filters { display: flex; gap: 8px; padding: 12px 16px 0; overflow-x: auto; &::-webkit-scrollbar { display: none; } }
+.cat-chip    { padding: 6px 16px; border-radius: 20px; border: 1px solid var(--wp-border-strong); background: transparent; color: var(--wp-text-muted); font-size: 13px; cursor: pointer; flex-shrink: 0; &.active { background: #6366f1; color: #fff; border-color: #6366f1; } }
+
+.sort-headers { display: flex; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--wp-border); }
+.sh-name { flex: 1; color: var(--wp-text-dim); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.sh-btn  { color: var(--wp-text-dim); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; min-width: 60px; text-align: right; padding: 4px; }
+
+/* Market Table */
+.market-table { padding: 0 12px; }
+.market-row   { display: flex; align-items: center; justify-content: space-between; padding: 10px 6px; border-radius: 12px; border-bottom: 1px solid var(--wp-border-light); transition: background 0.15s; &.even { background: var(--wp-stripe-odd); } &:last-child { border-bottom: none; } }
+.row-left     { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.row-rank     { color: var(--wp-skeleton); font-size: 11px; font-weight: 700; min-width: 20px; }
+.row-badge    { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.badge-sym    { font-size: 10px; font-weight: 800; }
+.row-names    { min-width: 0; }
+.row-symbol   { display: block; color: var(--wp-text-primary); font-size: 13px; font-weight: 700; }
+.row-name     { display: block; color: var(--wp-text-dim); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 90px; }
+.row-data     { display: flex; align-items: center; }
+.row-price    { min-width: 70px; text-align: right; }
+.price-val    { color: var(--wp-text-primary); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.row-change   { min-width: 70px; text-align: right; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; &.pos { color: #10b981; } &.neg { color: #ef4444; } }
+.row-mcap     { min-width: 55px; text-align: right; color: var(--wp-text-dim); font-size: 11px; }
+
+/* Volume Leaders */
+.news-section { padding: 16px 16px 0; }
+.section-title { color: var(--wp-text-primary); font-size: 18px; font-weight: 700; margin: 0 0 12px; }
+.vol-list  { display: flex; flex-direction: column; gap: 10px; }
+.vol-item  { display: flex; align-items: center; gap: 8px; background: var(--wp-card); border-radius: 12px; padding: 10px 12px; transition: background 0.25s ease; }
+.vol-rank  { color: var(--wp-text-dim); font-size: 13px; font-weight: 700; min-width: 16px; }
+.vol-badge { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.vol-symbol { color: var(--wp-text-primary); font-size: 13px; font-weight: 700; min-width: 40px; }
+.vol-bar-wrapper { flex: 1; }
+.vol-bar   { height: 5px; background: var(--wp-skeleton); border-radius: 3px; overflow: hidden; }
+.vol-fill  { height: 100%; border-radius: 3px; }
+.vol-val   { color: var(--wp-text-muted); font-size: 12px; font-weight: 600; min-width: 36px; text-align: right; }
+
+/* News */
+.news-list { display: flex; flex-direction: column; gap: 10px; }
+.news-card { display: flex; gap: 12px; background: var(--wp-card); border-radius: 14px; padding: 14px; border: 1px solid var(--wp-border); transition: background 0.25s ease; }
+.news-sentiment { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; ion-icon { font-size: 18px; } }
+.news-body   { flex: 1; min-width: 0; }
+.news-title  { color: var(--wp-text-body); font-size: 13px; font-weight: 500; line-height: 1.4; margin: 0 0 6px; }
+.news-meta   { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.news-source { color: #6366f1; font-size: 11px; font-weight: 600; }
+.news-dot    { color: var(--wp-text-dim); font-size: 11px; }
+.news-time   { color: var(--wp-text-dim); font-size: 11px; }
+.news-symbols { display: flex; gap: 4px; margin-left: 4px; }
+.news-sym    { background: rgba(99, 102, 241, 0.12); color: #6366f1; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
+
+.bottom-spacer { height: 100px; }

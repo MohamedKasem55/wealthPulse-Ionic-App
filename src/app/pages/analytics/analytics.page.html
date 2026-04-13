@@ -1,0 +1,121 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Analytics</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="analytics-content">
+
+  <div *ngIf="isLoading" class="loading-state">
+    <ng-lottie [options]="lottieAnalytics" width="160px" height="160px"></ng-lottie>
+    <p class="loading-text">Crunching numbers...</p>
+  </div>
+
+  <div *ngIf="!isLoading">
+
+    <!-- Performance Chart -->
+    <div class="section-card">
+      <div class="card-header">
+        <h3 class="card-title">Portfolio Performance</h3>
+        <div class="period-tabs">
+          <button *ngFor="let p of periods" class="period-tab" [class.active]="selectedPeriod === p" (click)="selectPeriod(p)">{{p}}</button>
+        </div>
+      </div>
+      <div class="perf-stats">
+        <div class="perf-stat">
+          <p class="ps-label">Start</p>
+          <p class="ps-value">$85,000</p>
+        </div>
+        <div class="perf-stat">
+          <p class="ps-label">Current</p>
+          <p class="ps-value">$123,450</p>
+        </div>
+        <div class="perf-stat">
+          <p class="ps-label">Return</p>
+          <p class="ps-value positive">+45.2%</p>
+        </div>
+      </div>
+      <canvas #performanceChart width="340" height="160" class="perf-canvas"></canvas>
+    </div>
+
+    <!-- Allocation Donut -->
+    <div class="allocation-row">
+      <div class="allocation-left">
+        <h3 class="card-title">Allocation</h3>
+        <canvas #donutChart width="180" height="180" class="donut-canvas"></canvas>
+      </div>
+      <div class="allocation-legend">
+        <div *ngFor="let cat of categories" class="legend-item">
+          <div class="legend-dot" [style.background]="cat.color"></div>
+          <div class="legend-info">
+            <p class="legend-name">{{cat.name}}</p>
+            <p class="legend-pct">{{cat.percentage}}%</p>
+          </div>
+          <p class="legend-amount">{{formatCurrency(cat.amount)}}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Monthly Returns -->
+    <div class="section-card">
+      <h3 class="card-title">Monthly Returns</h3>
+      <canvas #monthlyChart width="340" height="140" class="bar-canvas"></canvas>
+      <div class="monthly-legend">
+        <div class="ml-item">
+          <div class="ml-dot" style="background: #10b981"></div>
+          <span>Positive months</span>
+        </div>
+        <div class="ml-item">
+          <div class="ml-dot" style="background: #ef4444"></div>
+          <span>Negative months</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Performance Metrics -->
+    <div class="metrics-section">
+      <h3 class="section-title">Risk Metrics</h3>
+      <div class="metrics-grid">
+        <div *ngFor="let metric of performanceMetrics" class="metric-card">
+          <div class="metric-header">
+            <p class="metric-label">{{metric.label}}</p>
+            <div class="metric-indicator" [style.background]="metricColor(metric.good) + '22'">
+              <ion-icon
+                [name]="metric.good === true ? 'checkmark' : metric.good === false ? 'warning' : 'remove'"
+                [style.color]="metricColor(metric.good)"
+                style="font-size: 12px">
+              </ion-icon>
+            </div>
+          </div>
+          <p class="metric-value" [style.color]="metricColor(metric.good)">{{metric.value}}</p>
+          <p class="metric-desc">{{metric.description}}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Breakdown -->
+    <div class="section-card">
+      <h3 class="card-title">Asset Category Breakdown</h3>
+      <div class="category-list">
+        <div *ngFor="let cat of categories" class="category-row">
+          <div class="cat-icon" [style.background]="cat.color + '22'">
+            <ion-icon [name]="cat.icon" [style.color]="cat.color"></ion-icon>
+          </div>
+          <div class="cat-info">
+            <div class="cat-top">
+              <span class="cat-name">{{cat.name}}</span>
+              <span class="cat-amount">{{formatCurrency(cat.amount)}}</span>
+            </div>
+            <div class="cat-bar">
+              <div class="cat-fill" [style.width]="cat.percentage + '%'" [style.background]="cat.color"></div>
+            </div>
+          </div>
+          <span class="cat-pct">{{cat.percentage}}%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-spacer"></div>
+  </div>
+
+</ion-content>

@@ -1,0 +1,166 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Portfolio</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear">
+        <ion-icon name="add-circle-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="portfolio-content">
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-state">
+    <ng-lottie [options]="lottieRocket" width="150px" height="150px"></ng-lottie>
+    <p class="loading-text">Loading holdings...</p>
+  </div>
+
+  <div *ngIf="!isLoading">
+
+    <!-- Portfolio Total -->
+    <div class="portfolio-header">
+      <p class="total-label">Total Invested</p>
+      <h2 class="total-value">{{formatCurrency(getTotalValue())}}</h2>
+      <p class="assets-count">{{assets.length}} assets across {{filters.length - 1}} categories</p>
+    </div>
+
+    <!-- Filter Chips -->
+    <div class="filter-row">
+      <div class="filter-chips">
+        <button *ngFor="let f of filters" class="chip" [class.active]="selectedFilter === f" (click)="setFilter(f)">
+          {{f | titlecase}}
+        </button>
+      </div>
+      <ion-select
+        [(ngModel)]="sortBy"
+        (ionChange)="setSortBy(sortBy)"
+        interface="action-sheet"
+        class="sort-select"
+        placeholder="Sort">
+        <ion-select-option value="value">By Value</ion-select-option>
+        <ion-select-option value="gain">By Gain</ion-select-option>
+        <ion-select-option value="change">By Change</ion-select-option>
+      </ion-select>
+    </div>
+
+    <!-- Asset Cards -->
+    <div class="assets-list">
+      <div
+        *ngFor="let asset of filteredAssets; let i = index"
+        class="asset-card"
+        (click)="selectAsset(asset)">
+
+        <!-- Left: Icon + Info -->
+        <div class="asset-left">
+          <div class="asset-badge" [style.background]="asset.color + '22'">
+            <span class="badge-text" [style.color]="asset.color">{{asset.symbol.slice(0,3)}}</span>
+          </div>
+          <div class="asset-info">
+            <div class="asset-top-row">
+              <span class="asset-symbol">{{asset.symbol}}</span>
+              <span class="asset-type-tag">{{typeLabel(asset.type)}}</span>
+            </div>
+            <span class="asset-full-name">{{asset.name}}</span>
+            <div class="weight-bar-wrapper">
+              <div class="weight-bar">
+                <div class="weight-fill" [style.width]="getWeightPercent(asset) + '%'" [style.background]="asset.color"></div>
+              </div>
+              <span class="weight-label">{{getWeightPercent(asset).toFixed(1)}}%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Sparkline -->
+        <div class="sparkline-wrapper">
+          <canvas #sparkline [attr.width]="70" [attr.height]="36" class="sparkline-canvas"></canvas>
+        </div>
+
+        <!-- Right: Values -->
+        <div class="asset-right">
+          <p class="asset-price">{{formatPrice(asset)}}</p>
+          <p class="asset-pct" [class.pos]="asset.changePercent >= 0" [class.neg]="asset.changePercent < 0">
+            {{asset.changePercent >= 0 ? '+' : ''}}{{asset.changePercent.toFixed(2)}}%
+          </p>
+          <p class="asset-holdings">{{formatCurrency(getAssetValue(asset))}}</p>
+          <p class="asset-gain" [class.pos]="getGain(asset) >= 0" [class.neg]="getGain(asset) < 0">
+            {{getGain(asset) >= 0 ? '+' : ''}}{{formatCurrency(getGain(asset))}}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-spacer"></div>
+  </div>
+
+  <!-- Asset Detail Modal -->
+  <div class="detail-overlay" *ngIf="showDetail" (click)="closeDetail()">
+    <div class="detail-sheet" (click)="$event.stopPropagation()" *ngIf="selectedAsset">
+      <div class="sheet-handle"></div>
+
+      <div class="detail-header">
+        <div class="detail-badge" [style.background]="selectedAsset.color + '22'">
+          <span [style.color]="selectedAsset.color">{{selectedAsset.symbol.slice(0,3)}}</span>
+        </div>
+        <div>
+          <h3 class="detail-symbol">{{selectedAsset.symbol}}</h3>
+          <p class="detail-name">{{selectedAsset.name}}</p>
+        </div>
+        <ion-button fill="clear" (click)="closeDetail()" class="close-btn">
+          <ion-icon name="close"></ion-icon>
+        </ion-button>
+      </div>
+
+      <div class="detail-price-row">
+        <h2 class="detail-price">{{formatPrice(selectedAsset)}}</h2>
+        <span class="detail-change" [class.pos]="selectedAsset.changePercent >= 0" [class.neg]="selectedAsset.changePercent < 0">
+          {{selectedAsset.changePercent >= 0 ? '+' : ''}}{{selectedAsset.changePercent.toFixed(2)}}%
+        </span>
+      </div>
+
+      <div class="detail-stats">
+        <div class="d-stat">
+          <p class="d-stat-label">Holdings</p>
+          <p class="d-stat-value">{{selectedAsset.quantity}} {{selectedAsset.type === 'crypto' ? 'coins' : 'shares'}}</p>
+        </div>
+        <div class="d-stat">
+          <p class="d-stat-label">Market Value</p>
+          <p class="d-stat-value">{{formatCurrency(getAssetValue(selectedAsset))}}</p>
+        </div>
+        <div class="d-stat">
+          <p class="d-stat-label">Avg Buy</p>
+          <p class="d-stat-value">{{formatCurrency(selectedAsset.avgBuyPrice)}}</p>
+        </div>
+        <div class="d-stat">
+          <p class="d-stat-label">Total Gain</p>
+          <p class="d-stat-value" [class.pos]="getGain(selectedAsset) >= 0" [class.neg]="getGain(selectedAsset) < 0">
+            {{formatCurrency(getGain(selectedAsset))}} ({{getGainPercent(selectedAsset).toFixed(1)}}%)
+          </p>
+        </div>
+        <div class="d-stat" *ngIf="selectedAsset.high24h">
+          <p class="d-stat-label">24H High</p>
+          <p class="d-stat-value">{{formatCurrency(selectedAsset.high24h!)}}</p>
+        </div>
+        <div class="d-stat" *ngIf="selectedAsset.low24h">
+          <p class="d-stat-label">24H Low</p>
+          <p class="d-stat-value">{{formatCurrency(selectedAsset.low24h!)}}</p>
+        </div>
+        <div class="d-stat" *ngIf="selectedAsset.volume">
+          <p class="d-stat-label">Volume</p>
+          <p class="d-stat-value">{{(selectedAsset.volume! / 1000000).toFixed(1)}}M</p>
+        </div>
+        <div class="d-stat" *ngIf="selectedAsset.marketCap">
+          <p class="d-stat-label">Mkt Cap</p>
+          <p class="d-stat-value">{{(selectedAsset.marketCap! / 1000000000).toFixed(0)}}B</p>
+        </div>
+      </div>
+
+      <div class="detail-actions">
+        <button class="buy-btn">Buy More</button>
+        <button class="sell-btn">Sell</button>
+      </div>
+    </div>
+  </div>
+
+</ion-content>

@@ -1,0 +1,7 @@
+{
+  "name": "wealthpulse",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

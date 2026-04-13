@@ -1,0 +1,98 @@
+/* ─── Ionic brand colours (unchanged for both themes) ─── */
+:root {
+  --ion-color-primary: #6366f1;
+  --ion-color-primary-rgb: 99, 102, 241;
+  --ion-color-primary-contrast: #fff;
+  --ion-color-primary-shade: #575ad4;
+  --ion-color-primary-tint: #7375f3;
+
+  --ion-color-secondary: #8b5cf6;
+  --ion-color-success: #10b981;
+  --ion-color-success-rgb: 16, 185, 129;
+  --ion-color-warning: #f59e0b;
+  --ion-color-danger: #ef4444;
+  --ion-color-danger-rgb: 239, 68, 68;
+  --ion-color-medium: #6b7280;
+}
+
+/* ─── Dark theme (default) ─── */
+body, body.dark-theme {
+  /* Backgrounds */
+  --wp-bg:            #0f0f1a;
+  --wp-card:          #1a1a2e;
+  --wp-card-alt:      #16213e;
+  --wp-hero-grad:     linear-gradient(145deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  --wp-toolbar:       #0f0f1a;
+  --wp-tab-bar:       #1a1a2e;
+
+  /* Text */
+  --wp-text-primary:  #ffffff;
+  --wp-text-body:     #e5e7eb;
+  --wp-text-muted:    #9ca3af;
+  --wp-text-dim:      #6b7280;
+
+  /* Borders */
+  --wp-border:        rgba(255, 255, 255, 0.06);
+  --wp-border-light:  rgba(255, 255, 255, 0.08);
+  --wp-border-strong: rgba(255, 255, 255, 0.10);
+
+  /* Misc */
+  --wp-overlay:       rgba(0, 0, 0, 0.70);
+  --wp-stripe-odd:    rgba(255, 255, 255, 0.015);
+  --wp-input-bg:      #1a1a2e;
+  --wp-skeleton:      rgba(255, 255, 255, 0.08);
+  --wp-chart-grid:    rgba(255, 255, 255, 0.05);
+
+  /* Ionic overrides */
+  --ion-background-color:       #0f0f1a;
+  --ion-background-color-rgb:   15, 15, 26;
+  --ion-text-color:             #ffffff;
+  --ion-toolbar-background:     #0f0f1a;
+  --ion-tab-bar-background:     #1a1a2e;
+  --ion-tab-bar-border-color:   rgba(255,255,255,0.08);
+  --ion-tab-bar-color:          #6b7280;
+  --ion-tab-bar-color-selected: #6366f1;
+  --ion-item-background:        transparent;
+  --ion-card-background:        #1a1a2e;
+}
+
+/* ─── Light theme ─── */
+body.light-theme {
+  /* Backgrounds */
+  --wp-bg:            #f0f2ff;
+  --wp-card:          #ffffff;
+  --wp-card-alt:      #f5f6ff;
+  --wp-hero-grad:     linear-gradient(145deg, #e8eaff 0%, #dce0ff 50%, #c7d0ff 100%);
+  --wp-toolbar:       #ffffff;
+  --wp-tab-bar:       #ffffff;
+
+  /* Text */
+  --wp-text-primary:  #0f172a;
+  --wp-text-body:     #1e293b;
+  --wp-text-muted:    #475569;
+  --wp-text-dim:      #94a3b8;
+
+  /* Borders */
+  --wp-border:        rgba(0, 0, 0, 0.07);
+  --wp-border-light:  rgba(0, 0, 0, 0.05);
+  --wp-border-strong: rgba(0, 0, 0, 0.10);
+
+  /* Misc */
+  --wp-overlay:       rgba(0, 0, 0, 0.50);
+  --wp-stripe-odd:    rgba(0, 0, 0, 0.015);
+  --wp-input-bg:      #f1f3ff;
+  --wp-skeleton:      rgba(0, 0, 0, 0.06);
+  --wp-chart-grid:    rgba(0, 0, 0, 0.05);
+
+  /* Ionic overrides */
+  --ion-background-color:       #f0f2ff;
+  --ion-background-color-rgb:   240, 242, 255;
+  --ion-text-color:             #0f172a;
+  --ion-toolbar-background:     #ffffff;
+  --ion-tab-bar-background:     #ffffff;
+  --ion-tab-bar-border-color:   rgba(0,0,0,0.08);
+  --ion-tab-bar-color:          #94a3b8;
+  --ion-tab-bar-color-selected: #6366f1;
+  --ion-item-background:        transparent;
+  --ion-card-background:        #ffffff;
+}
